@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-const API_KEY = 'YOUR_TMDB_API_KEY'; // <-- Yahan apni TMDB API Key paste karein
+const API_KEY = '9519ca45382b128a94b11a2eee102eaf'; // <-- Yahan apni TMDB API Key paste karein
 const BASE_URL = 'https://api.themoviedb.org/3';
 const IMG_BASE = 'https://image.tmdb.org/t/p/original';
 const POSTER_BASE = 'https://image.tmdb.org/t/p/w500';
