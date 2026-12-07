@@ -17,7 +17,47 @@ const GENRE_TABS = [
   { id: 'top', label: '⭐ All-Time Top Rated', type: 'top_rated' },
 ];
 
-// Circular Animated Rating Ring Component
+// Legal Public Domain Full-Length Movies (Archive.org Embeds)
+const FULL_FREE_MOVIES = [
+  {
+    id: 'pd-1',
+    title: 'Plan 9 from Outer Space (Full Movie)',
+    year: '1957',
+    duration: '1h 19m',
+    genre: 'Sci-Fi / Space Classic',
+    overview: 'Aliens resurrect dead humans as zombies to stop humanity from creating a doomsday weapon that could destroy the universe.',
+    embedUrl: 'https://archive.org/embed/Plan_9_from_Outer_Space_1959',
+  },
+  {
+    id: 'pd-2',
+    title: 'Voyage to the Prehistoric Planet (Full Movie)',
+    year: '1965',
+    duration: '1h 18m',
+    genre: 'Space Exploration',
+    overview: 'Astronauts land on Venus and encounter giant prehistoric creatures and alien landscapes in this classic space expedition.',
+    embedUrl: 'https://archive.org/embed/Voyage_to_the_Prehistoric_Planet',
+  },
+  {
+    id: 'pd-3',
+    title: 'Night of the Living Dead (Full Movie)',
+    year: '1968',
+    duration: '1h 36m',
+    genre: 'Horror / Thriller Classic',
+    overview: 'A group of strangers barricade themselves in a rural farmhouse as mysterious radiation brings the dead back to life.',
+    embedUrl: 'https://archive.org/embed/night_of_the_living_dead',
+  },
+  {
+    id: 'pd-4',
+    title: 'The Brain That Wouldn’t Die (Full Movie)',
+    year: '1962',
+    duration: '1h 22m',
+    genre: 'Sci-Fi / Horror',
+    overview: 'A scientist keeps his fiancée’s severed head alive in a laboratory while searching for a new body.',
+    embedUrl: 'https://archive.org/embed/TheBrainThatWouldntDie',
+  },
+];
+
+// Circular Animated Rating Ring
 function RatingRing({ score, size = 40 }) {
   const percentage = Math.round((score || 0) * 10);
   const strokeWidth = 3.2;
@@ -62,7 +102,7 @@ function RatingRing({ score, size = 40 }) {
   );
 }
 
-// Interactive Live Starfield + Cosmic Waves + Pointer Gravity Canvas
+// Interactive Live Starfield + Cosmic Waves Canvas
 function LiveSpaceCanvas({ warpSpeed }) {
   const canvasRef = useRef(null);
   const warpRef = useRef(warpSpeed);
@@ -105,7 +145,7 @@ function LiveSpaceCanvas({ warpSpeed }) {
     resize();
     window.addEventListener('resize', resize);
 
-    const numStars = Math.min(210, Math.floor((window.innerWidth * window.innerHeight) / 5500));
+    const numStars = Math.min(200, Math.floor((window.innerWidth * window.innerHeight) / 5800));
     const colors = ['#ffffff', '#7dd3fc', '#bae6fd', '#a5b4fc', '#c4b5fd'];
 
     const stars = Array.from({ length: numStars }, () => ({
@@ -128,7 +168,6 @@ function LiveSpaceCanvas({ warpSpeed }) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const mult = warpRef.current ? 9 : 1;
 
-      // Deep Cosmic Nebula Orbs
       const orb1 = ctx.createRadialGradient(
         canvas.width * 0.18,
         canvas.height * 0.2,
@@ -155,7 +194,6 @@ function LiveSpaceCanvas({ warpSpeed }) {
       ctx.fillStyle = orb2;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Animated Glowing Cosmic Wave at Bottom
       wavePhase += warpRef.current ? 0.045 : 0.014;
       for (let w = 0; w < 2; w++) {
         ctx.beginPath();
@@ -175,7 +213,6 @@ function LiveSpaceCanvas({ warpSpeed }) {
         ctx.fill();
       }
 
-      // Draw & Move Stars + Pointer Gravity
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         s.x += s.baseSpeedX * mult;
@@ -194,7 +231,6 @@ function LiveSpaceCanvas({ warpSpeed }) {
         if (s.x < -10) s.x = canvas.width + 10;
         if (s.x > canvas.width + 10) s.x = -10;
 
-        // Pointer proximity glow & constellation line
         const dx = pointer.x - s.x;
         const dy = pointer.y - s.y;
         const dist = Math.hypot(dx, dy);
@@ -215,7 +251,6 @@ function LiveSpaceCanvas({ warpSpeed }) {
         ctx.globalAlpha = nearPointer ? 1 : s.alpha;
 
         if (warpRef.current) {
-          // Warp streak mode
           ctx.strokeStyle = s.color;
           ctx.lineWidth = s.radius;
           ctx.shadowBlur = 10;
@@ -237,7 +272,6 @@ function LiveSpaceCanvas({ warpSpeed }) {
         ctx.restore();
       }
 
-      // Shooting Star
       if (!shootingStar && time - lastMeteor > 4000) {
         shootingStar = {
           x: Math.random() * canvas.width * 0.75,
@@ -318,9 +352,13 @@ export default function App() {
 
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [movieDetails, setMovieDetails] = useState(null);
-  const [trailerKey, setTrailerKey] = useState('');
+  const [movieVideos, setMovieVideos] = useState([]);
+  const [activeVideoKey, setActiveVideoKey] = useState('');
   const [cast, setCast] = useState([]);
   const [similarMovies, setSimilarMovies] = useState([]);
+  const [watchProviders, setWatchProviders] = useState([]);
+
+  const [activeFullMovie, setActiveFullMovie] = useState(FULL_FREE_MOVIES[0]);
 
   const [customUrl, setCustomUrl] = useState('');
   const [activeVideoSrc, setActiveVideoSrc] = useState('');
@@ -372,7 +410,7 @@ export default function App() {
     localStorage.setItem('spaceMoviesHistory', JSON.stringify(recentHistory));
   }, [recentHistory]);
 
-  // Auto-Rotate Hero Spotlight every 6 seconds
+  // Auto-Rotate Hero Spotlight
   const heroPool = sciFiSpace.length > 0 ? sciFiSpace.slice(0, 5) : trending.slice(0, 5);
   useEffect(() => {
     if (heroPool.length <= 1 || activeView !== 'home' || searchQuery.trim()) return;
@@ -438,13 +476,15 @@ export default function App() {
     }
   };
 
-  // Open Modal + Trailer + Details + Cast + Similar Movies + Save to History
+  // Open Modal with Multi-Language Video Fallback + OTT Providers + Cast + Similar
   const openMovieModal = async (movie) => {
     setSelectedMovie(movie);
     setMovieDetails(null);
-    setTrailerKey('');
+    setMovieVideos([]);
+    setActiveVideoKey('');
     setCast([]);
     setSimilarMovies([]);
+    setWatchProviders([]);
 
     setRecentHistory((prev) => {
       const filtered = prev.filter((item) => item.id !== movie.id);
@@ -452,33 +492,50 @@ export default function App() {
     });
 
     try {
-      const [vidRes, detailRes, creditRes, simRes] = await Promise.all([
-        fetch(`${BASE_URL}/movie/${movie.id}/videos?api_key=${API_KEY}`),
+      const [vidRes, detailRes, creditRes, simRes, provRes] = await Promise.all([
+        fetch(
+          `${BASE_URL}/movie/${movie.id}/videos?api_key=${API_KEY}&include_video_language=en,hi,null`
+        ),
         fetch(`${BASE_URL}/movie/${movie.id}?api_key=${API_KEY}`),
         fetch(`${BASE_URL}/movie/${movie.id}/credits?api_key=${API_KEY}`),
         fetch(`${BASE_URL}/movie/${movie.id}/similar?api_key=${API_KEY}`),
+        fetch(`${BASE_URL}/movie/${movie.id}/watch/providers?api_key=${API_KEY}`),
       ]);
 
-      const [vidData, detailData, creditData, simData] = await Promise.all([
+      const [vidData, detailData, creditData, simData, provData] = await Promise.all([
         vidRes.json(),
         detailRes.json(),
         creditRes.json(),
         simRes.json(),
+        provRes.json(),
       ]);
 
-      const trailer = vidData.results?.find(
-        (vid) => vid.site === 'YouTube' && (vid.type === 'Trailer' || vid.type === 'Teaser')
-      );
-      if (trailer) setTrailerKey(trailer.key);
+      const ytVideos = (vidData.results || []).filter((v) => v.site === 'YouTube');
+      // Sort so official Trailers & Teasers come first, followed by Clips/Featurettes
+      ytVideos.sort((a, b) => {
+        const priority = { Trailer: 1, Teaser: 2, Clip: 3, Featurette: 4 };
+        return (priority[a.type] || 5) - (priority[b.type] || 5);
+      });
+
+      setMovieVideos(ytVideos);
+      if (ytVideos.length > 0) {
+        setActiveVideoKey(ytVideos[0].key);
+      }
+
       setMovieDetails(detailData);
       setCast((creditData.cast || []).slice(0, 8));
       setSimilarMovies((simData.results || []).slice(0, 8));
+
+      // Get India (IN) or US streaming providers
+      const regionData = provData.results?.IN || provData.results?.US;
+      if (regionData?.flatrate) {
+        setWatchProviders(regionData.flatrate);
+      }
     } catch (err) {
       console.error('Movie modal fetch error:', err);
     }
   };
 
-  // Surprise Me Random Picker
   const handleSurpriseMe = () => {
     const pool = [...sciFiSpace, ...trending, ...bollywood];
     if (pool.length === 0) return;
@@ -515,7 +572,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#030712] text-white pb-16 relative overflow-x-hidden selection:bg-sky-400 selection:text-slate-950">
-      {/* Interactive Live Starfield + Waves + Pointer Gravity */}
       <LiveSpaceCanvas warpSpeed={warpSpeed} />
 
       {/* Top Glassmorphic Navbar */}
@@ -566,9 +622,19 @@ export default function App() {
             <button
               onClick={() => {
                 setSearchQuery('');
+                setActiveView('fullMovies');
+              }}
+              className="px-3.5 py-2 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-xs font-bold whitespace-nowrap transition"
+            >
+              ▶ Full Movies
+            </button>
+
+            <button
+              onClick={() => {
+                setSearchQuery('');
                 setActiveView('watchlist');
               }}
-              className="px-4 py-2 rounded-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-sm font-bold whitespace-nowrap shadow-[0_0_20px_rgba(56,189,248,0.35)] active:scale-95 transition"
+              className="px-3.5 py-2 rounded-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-xs font-bold whitespace-nowrap shadow-[0_0_20px_rgba(56,189,248,0.35)] active:scale-95 transition"
             >
               🔖 {watchlist.length}
             </button>
@@ -609,13 +675,12 @@ export default function App() {
 
           <aside className="relative z-10 w-76 max-w-[84vw] h-full bg-[#060c1d]/92 backdrop-blur-2xl border-r border-sky-500/30 shadow-[12px_0_45px_rgba(14,165,233,0.2)] p-5 flex flex-col justify-between overflow-y-auto">
             <div>
-              {/* Drawer Header */}
               <div className="flex items-center justify-between pb-4 border-b border-sky-500/20">
                 <div>
                   <span className="text-lg font-black tracking-wider bg-gradient-to-r from-sky-300 to-indigo-400 bg-clip-text text-transparent">
                     COSMIC COMMAND
                   </span>
-                  <p className="text-[11px] text-slate-400">Explore • Watch • Customize</p>
+                  <p className="text-[11px] text-slate-400">Trailers • Full Classics • Player</p>
                 </div>
                 <button
                   onClick={() => setMenuOpen(false)}
@@ -625,11 +690,27 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Interactive Controls: Surprise Me + Warp Drive */}
+              {/* Interactive Controls */}
               <div className="mt-4 space-y-2">
                 <button
+                  onClick={() => {
+                    setSearchQuery('');
+                    setActiveView('fullMovies');
+                    setMenuOpen(false);
+                  }}
+                  className={`w-full py-2.5 px-3.5 rounded-xl border text-sm font-bold flex items-center justify-between transition ${
+                    activeView === 'fullMovies'
+                      ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
+                      : 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-400/40 text-emerald-300'
+                  }`}
+                >
+                  <span>🎞️ Full Free Movies (1.5h+)</span>
+                  <span className="text-xs">Play →</span>
+                </button>
+
+                <button
                   onClick={handleSurpriseMe}
-                  className="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-sky-500/25 to-indigo-500/25 hover:from-sky-500/35 hover:to-indigo-500/35 border border-sky-400/40 text-sky-200 text-sm font-bold flex items-center justify-between shadow-[0_0_20px_rgba(56,189,248,0.18)] transition"
+                  className="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-sky-500/25 to-indigo-500/25 hover:from-sky-500/35 hover:to-indigo-500/35 border border-sky-400/40 text-sky-200 text-sm font-bold flex items-center justify-between transition"
                 >
                   <span>🎲 Surprise Me (Random)</span>
                   <span className="text-xs text-sky-400">Go →</span>
@@ -728,13 +809,13 @@ export default function App() {
                       : 'text-slate-300 hover:bg-slate-800/60'
                   }`}
                 >
-                  🎞️ Custom Video Player
+                  🔗 Custom Stream URL Player
                 </button>
               </div>
             </div>
 
             <div className="pt-4 mt-6 border-t border-sky-500/20 text-[11px] text-slate-400 flex items-center justify-between">
-              <span>Space Movies 2.0</span>
+              <span>Space Movies Pro</span>
               <span className="text-sky-400">● Live</span>
             </div>
           </aside>
@@ -751,6 +832,62 @@ export default function App() {
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-5">
               {searchResults.map((movie) => (
                 <MovieCard key={movie.id} movie={movie} onSelect={openMovieModal} />
+              ))}
+            </div>
+          </div>
+        ) : activeView === 'fullMovies' ? (
+          /* Full-Length Legal Public Domain Movies Player View */
+          <div className="px-4 md:px-10 pt-8 max-w-5xl mx-auto">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span className="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 rounded-full">
+                  100% Free & Legal Public Domain Cinema
+                </span>
+                <h2 className="text-2xl md:text-3xl font-extrabold mt-2 text-sky-100">
+                  {activeFullMovie.title}
+                </h2>
+              </div>
+              <span className="text-xs text-slate-400">
+                {activeFullMovie.year} • {activeFullMovie.duration} • {activeFullMovie.genre}
+              </span>
+            </div>
+
+            <div className="rounded-2xl overflow-hidden border border-sky-500/35 bg-black aspect-video shadow-[0_0_45px_rgba(56,189,248,0.22)]">
+              <iframe
+                key={activeFullMovie.id}
+                src={activeFullMovie.embedUrl}
+                title={activeFullMovie.title}
+                className="w-full h-full"
+                allowFullScreen
+              />
+            </div>
+
+            <p className="text-sm text-slate-300 mt-4 leading-relaxed">
+              {activeFullMovie.overview}
+            </p>
+
+            <h3 className="text-lg font-bold mt-8 mb-4 text-sky-200">
+              Select Another Full Movie to Watch
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {FULL_FREE_MOVIES.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveFullMovie(item)}
+                  className={`text-left p-4 rounded-2xl border transition ${
+                    activeFullMovie.id === item.id
+                      ? 'bg-sky-500/20 border-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.25)]'
+                      : 'bg-slate-900/70 border-sky-500/20 hover:border-sky-400/50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-sm text-white">{item.title}</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">
+                      {item.duration}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1 line-clamp-2">{item.overview}</p>
+                </button>
               ))}
             </div>
           </div>
@@ -792,7 +929,7 @@ export default function App() {
           </div>
         ) : activeView === 'customPlayer' ? (
           <div className="px-4 md:px-10 pt-8 max-w-4xl mx-auto">
-            <h2 className="text-2xl font-bold text-sky-200">🎞️ Custom Video / Short Film Player</h2>
+            <h2 className="text-2xl font-bold text-sky-200">🔗 Custom Stream URL Player</h2>
             <p className="text-sm text-slate-400 mt-1">
               Apni kisi video, short film, ya project demo ka YouTube link ya direct .mp4 stream URL paste karein.
             </p>
@@ -877,7 +1014,7 @@ export default function App() {
                         onClick={() => openMovieModal(currentHero)}
                         className="px-6 py-3 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold shadow-[0_0_25px_rgba(56,189,248,0.55)] active:scale-95 transition"
                       >
-                        ▶ Watch Trailer
+                        ▶ Watch Trailer & Info
                       </button>
                       <button
                         onClick={() => toggleWatchlist(currentHero)}
@@ -888,7 +1025,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Carousel Dot Indicators */}
                   <div className="flex items-center gap-2">
                     {heroPool.map((item, idx) => (
                       <button
@@ -918,26 +1054,40 @@ export default function App() {
         )}
       </main>
 
-      {/* Movie Details + Trailer + Cast + Similar Movies Modal */}
+      {/* Upgraded Movie Modal: Multi-Trailer Switcher + YouTube Fallback + OTT Streaming + Cast + Similar */}
       {selectedMovie && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 md:p-6 overflow-y-auto">
           <div className="bg-[#081022]/95 border border-sky-500/35 rounded-2xl max-w-3xl w-full overflow-hidden shadow-[0_0_60px_rgba(56,189,248,0.25)] my-auto">
             <div className="relative bg-black aspect-video flex items-center justify-center">
-              {trailerKey ? (
+              {activeVideoKey ? (
                 <iframe
+                  key={activeVideoKey}
                   className="w-full h-full"
-                  src={`https://www.youtube.com/embed/${trailerKey}?autoplay=1`}
+                  src={`https://www.youtube.com/embed/${activeVideoKey}?autoplay=1&rel=0`}
                   title="Movie Trailer"
-                  allow="autoplay; encrypted-media"
+                  allow="autoplay; encrypted-media; fullscreen"
                   allowFullScreen
                 />
               ) : (
-                <img
-                  src={`${IMG_BASE}${selectedMovie.backdrop_path || selectedMovie.poster_path}`}
-                  alt={selectedMovie.title}
-                  className="w-full h-full object-cover opacity-60"
-                />
+                <div className="relative w-full h-full flex items-center justify-center">
+                  <img
+                    src={`${IMG_BASE}${selectedMovie.backdrop_path || selectedMovie.poster_path}`}
+                    alt={selectedMovie.title}
+                    className="w-full h-full object-cover opacity-40"
+                  />
+                  <a
+                    href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+                      `${selectedMovie.title} ${selectedMovie.release_date?.split('-')[0] || ''} official trailer`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="absolute px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm shadow-lg transition"
+                  >
+                    ▶ Search & Play Trailer on YouTube
+                  </a>
+                </div>
               )}
+
               <button
                 onClick={() => setSelectedMovie(null)}
                 className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/80 text-white hover:bg-red-600 flex items-center justify-center font-bold border border-white/20 transition"
@@ -946,7 +1096,41 @@ export default function App() {
               </button>
             </div>
 
-            <div className="p-5 md:p-6 max-h-[58vh] overflow-y-auto">
+            <div className="p-5 md:p-6 max-h-[60vh] overflow-y-auto">
+              {/* Video Clip / Trailer Selector Pills */}
+              {movieVideos.length > 0 && (
+                <div className="mb-4">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
+                      Available Trailers & Clips ({movieVideos.length})
+                    </span>
+                    <a
+                      href={`https://www.youtube.com/watch?v=${activeVideoKey}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-red-400 hover:underline font-semibold"
+                    >
+                      Open in YouTube App ↗
+                    </a>
+                  </div>
+                  <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    {movieVideos.slice(0, 6).map((vid) => (
+                      <button
+                        key={vid.id}
+                        onClick={() => setActiveVideoKey(vid.key)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition ${
+                          activeVideoKey === vid.key
+                            ? 'bg-sky-400 text-slate-950 border-sky-300'
+                            : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-sky-500/50'
+                        }`}
+                      >
+                        ▶ {vid.type}: {vid.name.slice(0, 22)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h3 className="text-xl md:text-2xl font-extrabold text-sky-100">
@@ -972,7 +1156,33 @@ export default function App() {
                 {selectedMovie.overview || 'No description available.'}
               </p>
 
-              <div className="mt-4 flex gap-3">
+              {/* Official OTT Streaming Providers */}
+              {watchProviders.length > 0 && (
+                <div className="mt-4 p-3 rounded-xl bg-slate-900/80 border border-sky-500/20">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 mb-2">
+                    Official Full Movie Streaming On:
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {watchProviders.map((prov) => (
+                      <div
+                        key={prov.provider_id}
+                        className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700"
+                      >
+                        <img
+                          src={`https://image.tmdb.org/t/p/w45${prov.logo_path}`}
+                          alt={prov.provider_name}
+                          className="w-5 h-5 rounded"
+                        />
+                        <span className="text-xs font-semibold text-slate-200">
+                          {prov.provider_name}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-4 flex flex-wrap gap-3">
                 <button
                   onClick={() => toggleWatchlist(selectedMovie)}
                   className="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-sm shadow-[0_0_20px_rgba(56,189,248,0.4)] transition"
@@ -1078,7 +1288,7 @@ function MovieCard({ movie, onSelect }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end justify-center pb-4">
           <span className="px-3 py-1 rounded-full bg-sky-400 text-slate-950 text-xs font-extrabold shadow-lg">
-            ▶ Preview
+            ▶ Watch
           </span>
         </div>
         <div className="absolute top-2 right-2">
